@@ -28,8 +28,6 @@ export default async function EditStudioPage({ params }: PageProps<"/studios/edi
 
 	if (!studio) notFound();
 
-	if (studio.ownerId !== session.user.id) notFound();
-
 	return (
 		<div className="mx-auto max-w-4xl">
 			<Link

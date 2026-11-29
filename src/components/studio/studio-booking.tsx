@@ -96,6 +96,12 @@ export default function StudioBooking({ studio, session }: StudioBookingProps) {
 			});
 
 			if (!response.ok) {
+				if (response.status === 409) {
+					return toast.add({
+						type: "error",
+						title: "Studio already booked!",
+					});
+				}
 				throw new Error("Unable to create booking.");
 			}
 

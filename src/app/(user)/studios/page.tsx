@@ -16,11 +16,11 @@ import { APIPromise, IStudio } from "@/types";
 import { toast } from "@/components/ui/toast";
 import { CATEGORIES } from "@/constants";
 
-const getAllStudios = async (category: string): APIPromise<IStudio[]> => {
+const getAllStudios = async (category: string, signal: AbortSignal): APIPromise<IStudio[]> => {
 	const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 	const query = category !== "All Studios" ? `?${new URLSearchParams({ category })}` : "";
 
-	const response = await fetch(`${API_URL}/studios${query}`);
+	const response = await fetch(`${API_URL}/studios${query}`, { signal });
 
 	if (!response.ok) throw new Error("Failed to fetch studios");
 
@@ -38,25 +38,34 @@ const StudiosContent = () => {
 	const [isLoading, setIsLoading] = useState(true);
 
 	useEffect(() => {
+		const controller = new AbortController();
+
 		const fetchAllStudios = async () => {
 			setIsLoading(true);
 
 			try {
-				const { data } = await getAllStudios(selectedCategory);
+				const { data } = await getAllStudios(selectedCategory, controller.signal);
+				if (controller.signal.aborted) return;
+
 				setStudios(data);
 			} catch (error) {
+				if (controller.signal.aborted) return;
+
 				console.error(error);
+				setStudios([]);
 				toast.add({
 					type: "error",
 					title: "Failed to fetch studios",
 					description: "Try again later.",
 				});
 			} finally {
-				setIsLoading(false);
+				if (!controller.signal.aborted) setIsLoading(false);
 			}
 		};
 
 		fetchAllStudios();
+
+		return () => controller.abort();
 	}, [selectedCategory]);
 
 	const handleCategoryChange = (value: string | null) => {
