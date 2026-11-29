@@ -13,7 +13,7 @@ const CardGrid = ({
 }) => {
 	const { data: studios } = use(studioPromise);
 
-	return <StudioGrid studios={studios || []} manage={manage} />;
+	return <StudioGrid studios={studios ? studios : []} manage={manage} />;
 };
 
 export default CardGrid;
