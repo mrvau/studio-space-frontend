@@ -7,15 +7,26 @@ export async function proxy(request: NextRequest) {
 		headers: await headers(),
 	});
 
-	const page = request.url.split("/").slice(3).join("/");
+	const { pathname, origin } = request.nextUrl;
 
-	if (!session) {
-		return NextResponse.redirect(new URL(`/login?redirectFrom=${page}`, request.url));
+	if (session && (pathname === "/login" || pathname === "/register")) {
+		return NextResponse.redirect(new URL("/", origin));
+	}
+
+	if (!session && pathname !== "/login" && pathname !== "/register") {
+		return NextResponse.redirect(new URL(`/login?redirectFrom=${pathname.slice(1)}`, origin));
 	}
 
 	return NextResponse.next();
 }
 
 export const config = {
-	matcher: ["/add-studio", "/my-listings", "/my-bookings", "/studios/edit/:id"],
+	matcher: [
+		"/login",
+		"/register",
+		"/add-studio",
+		"/my-listings",
+		"/my-bookings",
+		"/studios/edit/:id",
+	],
 };

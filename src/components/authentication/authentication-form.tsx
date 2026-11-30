@@ -111,21 +111,19 @@ const AuthenticationForm = ({ mode, className, ...props }: AuthenticationFormPro
 
 	const handleGoogleAuthentication = async () => {
 		try {
+			const callbackUrl = new URL(window.location.origin);
+			callbackUrl.pathname = redirectTo;
+			callbackUrl.searchParams.set(isRegister ? "registration" : "login", "success");
+
 			const { error } = await authClient.signIn.social({
 				provider: "google",
-				callbackURL: redirectTo,
+				callbackURL: callbackUrl.toString(),
 			});
 
 			if (error)
 				throw new Error(isRegister ? "Registration failed." : "Login failed.", {
 					cause: error.message,
 				});
-
-			toast.add({
-				type: "success",
-				title: isRegister ? "Registration successful" : "Login successful",
-				description: isRegister ? "Successfully registered with Google." : "Welcome back.",
-			});
 		} catch (error: unknown) {
 			toast.add({
 				type: "error",
