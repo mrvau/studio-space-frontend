@@ -19,7 +19,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "
 import { Eye, EyeOffIcon } from "lucide-react";
 import React, { useState } from "react";
 import { authClient } from "@/lib/auth-client";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "../ui/toast";
 import { Spinner } from "../ui/spinner";
 
@@ -32,6 +32,7 @@ const AuthenticationForm = ({ mode, className, ...props }: AuthenticationFormPro
 	const [passwordError, setPasswordError] = useState("");
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const searchParams = useSearchParams();
+	const router = useRouter();
 
 	const from = searchParams.get("redirectFrom");
 
@@ -68,13 +69,19 @@ const AuthenticationForm = ({ mode, className, ...props }: AuthenticationFormPro
 
 		try {
 			const { error } = isRegister
-				? await authClient.signUp.email({
-						name: name as string,
-						email: email as string,
-						password: password as string,
-						image: image as string,
-						callbackURL: "/login",
-					})
+				? await authClient.signUp.email(
+						{
+							name: name as string,
+							email: email as string,
+							password: password as string,
+							image: image as string,
+						},
+						{
+							onSuccess: () => {
+								router.replace("/login");
+							},
+						},
+					)
 				: await authClient.signIn.email({
 						email: email as string,
 						password: password as string,
