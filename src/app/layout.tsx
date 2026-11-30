@@ -6,6 +6,7 @@ import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import { Toaster } from "@/components/ui/toast";
 import GoogleAuthSuccessToast from "@/components/authentication/google-auth-success-toast";
+import { Suspense } from "react";
 
 const fontSans = Plus_Jakarta_Sans({
 	subsets: ["latin"],
@@ -44,7 +45,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 					<main>{children}</main>
 					<Footer />
 					<Toaster />
-					<GoogleAuthSuccessToast />
+					<Suspense>
+						<GoogleAuthSuccessToast />
+					</Suspense>
 				</ThemeProvider>
 			</body>
 		</html>
